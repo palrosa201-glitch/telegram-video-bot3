@@ -1,0 +1,26 @@
+import os
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
+
+BOT_TOKEN = os.environ.get("8145359779:AAHDg9eVADw3lYwTj3gwvCITeaPDz6R_yzk")
+ADMIN_ID = int(os.environ.get("ADMIN_ID", 0))  #297189441
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Здравствуйте! Пришлите мне видео.")
+
+async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    video = update.message.video
+    if video:
+        await context.bot.send_video(chat_id=ADMIN_ID, video=video.file_id)
+        await update.message.reply_text("Видео отправлено админу ✅")
+    else:
+        await update.message.reply_text("Это не видео 😕")
+
+if __name__ == "__main__":
+    app = ApplicationBuilder().token(BOT_TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.VIDEO, handle_video))
+
+    print("Бот запущен...")
+    app.run_polling()
